@@ -1,5 +1,13 @@
 # Vision Lab
 
+> **Retired (2026-12-03). This repository is archived and read-only.**
+> It was a one-week prototype and its features now live elsewhere: shared UI and overlays in
+> [lab-ui](https://github.com/VitalyVorobyev/lab-ui), camera capture and recording in
+> [viva-genicam](https://github.com/VitalyVorobyev/viva-genicam) studio, and template matching in
+> [corrmatch-rs](https://github.com/VitalyVorobyev/corrmatch-rs).
+> `crates/camera-mac` (native macOS capture through AVFoundation) exists nowhere else and is a candidate
+> backend for viva-genicam. The last unfinished work is on the `codex/ringgrid-calibration-target` branch.
+
 Vision Lab is a macOS-first local vision experimentation prototype. The first
 version runs all components in one Tauri host process, but communication
 contracts are treated as the primary architecture.
