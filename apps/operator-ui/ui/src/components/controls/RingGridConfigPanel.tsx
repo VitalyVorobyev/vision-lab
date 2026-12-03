@@ -25,7 +25,6 @@ export function RingGridConfigPanel({
 }) {
   const config = vision?.ringgrid_target ?? defaultRingGridTargetConfig;
   const [draft, setDraft] = useState<RingGridTargetConfig>(config);
-  const processing = vision?.lifecycle === "Processing";
   const validation = useMemo(() => validate(draft), [draft]);
 
   function setNumber(key: keyof RingGridTargetConfig, value: string) {
@@ -41,7 +40,7 @@ export function RingGridConfigPanel({
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
           <NumberField
-            disabled={processing}
+            disabled={false}
             label="Rows"
             min={1}
             onChange={(value) => setNumber("rows", value)}
@@ -49,7 +48,7 @@ export function RingGridConfigPanel({
             value={draft.rows}
           />
           <NumberField
-            disabled={processing}
+            disabled={false}
             label="Long-row columns"
             min={1}
             onChange={(value) => setNumber("long_row_cols", value)}
@@ -57,7 +56,7 @@ export function RingGridConfigPanel({
             value={draft.long_row_cols}
           />
           <NumberField
-            disabled={processing}
+            disabled={false}
             label="Pitch"
             min={0.001}
             onChange={(value) => setNumber("pitch_mm", value)}
@@ -66,7 +65,7 @@ export function RingGridConfigPanel({
             value={draft.pitch_mm}
           />
           <NumberField
-            disabled={processing}
+            disabled={false}
             label="Outer radius"
             min={0.001}
             onChange={(value) => setNumber("outer_radius_mm", value)}
@@ -75,7 +74,7 @@ export function RingGridConfigPanel({
             value={draft.outer_radius_mm}
           />
           <NumberField
-            disabled={processing}
+            disabled={false}
             label="Inner radius"
             min={0.001}
             onChange={(value) => setNumber("inner_radius_mm", value)}
@@ -84,7 +83,7 @@ export function RingGridConfigPanel({
             value={draft.inner_radius_mm}
           />
           <NumberField
-            disabled={processing}
+            disabled={false}
             label="Ring width"
             min={0.001}
             onChange={(value) => setNumber("ring_width_mm", value)}
@@ -93,14 +92,11 @@ export function RingGridConfigPanel({
             value={draft.ring_width_mm}
           />
         </div>
-        {processing ? (
-          <p className="text-xs text-warning-text">Stop processing before changing this target.</p>
-        ) : null}
         {validation ? <p className="text-xs text-danger-text">{validation}</p> : null}
         <Toolbar>
           <Button
             busy={pending("set-ringgrid-target-config")}
-            disabled={processing || validation !== null}
+            disabled={validation !== null}
             onClick={() => onApply(draft)}
             variant="primary"
           >
@@ -108,7 +104,6 @@ export function RingGridConfigPanel({
           </Button>
           <Button
             busy={pending("set-ringgrid-target-config")}
-            disabled={processing}
             onClick={() => {
               setDraft(defaultRingGridTargetConfig);
               onApply(defaultRingGridTargetConfig);

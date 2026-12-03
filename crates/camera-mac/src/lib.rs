@@ -127,6 +127,9 @@ async fn run_sim_camera(
                     &mut state,
                     &command,
                 ).await;
+                if result.is_ok() {
+                    ticker = interval(Duration::from_secs_f32(1.0 / state.requested_fps));
+                }
                 let _ = request.respond_to.send(result);
             }
             else => break,
@@ -149,6 +152,25 @@ async fn handle_command(
         }
         CameraCommandKind::Connect => {
             connect_sim_camera(identity, events, sequence, state, command)?
+        }
+        CameraCommandKind::ApplyConfig {
+            ref device_id,
+            ref format_id,
+            requested_fps,
+        } => {
+            let mut next = state.clone();
+            select_device(&mut next, device_id)?;
+            select_format(&mut next, format_id)?;
+            set_sim_requested_fps(
+                identity,
+                events,
+                sequence,
+                &mut next,
+                command,
+                requested_fps,
+            )?;
+            *state = next;
+            publish_config_event(identity, events, sequence, command, state);
         }
         CameraCommandKind::StartStream => {
             start_sim_stream(identity, events, sequence, state, command)?
@@ -541,6 +563,35 @@ mod tests {
         let state = camera.get_state().await.unwrap();
         assert!(state.value.frame_id >= 2);
         assert_eq!(state.value.dropped_frames, 0);
+    }
+
+    #[tokio::test]
+    async fn apply_config_updates_simulator_state_atomically() {
+        let camera = CameraComponent::spawn_simulated("apply-config-test");
+        camera
+            .submit(CameraCommand::new(CameraCommandKind::ApplyConfig {
+                device_id: SIM_DEVICE_ID.to_string(),
+                format_id: SIM_FORMAT_ID.to_string(),
+                requested_fps: 24.0,
+            }))
+            .await
+            .expect("valid config should apply");
+        let applied = camera.get_state().await.unwrap().value;
+        assert_eq!(applied.active_device_id.as_deref(), Some(SIM_DEVICE_ID));
+        assert_eq!(applied.active_format_id.as_deref(), Some(SIM_FORMAT_ID));
+        assert_eq!(applied.requested_fps, 24.0);
+
+        camera
+            .submit(CameraCommand::new(CameraCommandKind::ApplyConfig {
+                device_id: SIM_DEVICE_ID.to_string(),
+                format_id: "missing-format".to_string(),
+                requested_fps: 60.0,
+            }))
+            .await
+            .expect_err("invalid config should reject");
+        let rejected = camera.get_state().await.unwrap().value;
+        assert_eq!(rejected.active_format_id, applied.active_format_id);
+        assert_eq!(rejected.requested_fps, applied.requested_fps);
     }
 
     fn test_device(id: &str) -> CameraDeviceInfo {

@@ -57,6 +57,21 @@ export function selectCameraFormat(formatId: string) {
   return invoke("select_camera_format", { formatId });
 }
 
+export function applyCameraConfig(deviceId: string, formatId: string, requestedFps: number) {
+  if (!isTauriHost()) return Promise.resolve();
+  return invoke("apply_camera_config", { deviceId, formatId, requestedFps });
+}
+
+export function startLivePipeline() {
+  if (!isTauriHost()) return Promise.resolve();
+  return invoke("start_live_pipeline");
+}
+
+export function stopLivePipeline() {
+  if (!isTauriHost()) return Promise.resolve();
+  return invoke("stop_live_pipeline");
+}
+
 export function startCamera() {
   if (!isTauriHost()) return Promise.resolve();
   return invoke("start_camera");

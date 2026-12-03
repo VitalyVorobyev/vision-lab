@@ -7,6 +7,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   icon?: ReactNode;
   variant?: ButtonVariant;
   busy?: boolean;
+  busyLabel?: string;
 };
 
 const variantClass: Record<ButtonVariant, string> = {
@@ -23,6 +24,7 @@ export function Button({
   icon,
   variant = "secondary",
   busy = false,
+  busyLabel = "Working…",
   disabled,
   ...props
 }: ButtonProps) {
@@ -40,7 +42,7 @@ export function Button({
       {...props}
     >
       {icon ? <span className="grid size-4 place-items-center [&_svg]:size-4">{icon}</span> : null}
-      <span>{busy ? "Working" : children}</span>
+      <span>{busy ? busyLabel : children}</span>
     </button>
   );
 }

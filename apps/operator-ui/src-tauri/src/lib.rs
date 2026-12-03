@@ -112,6 +112,104 @@ async fn select_camera_format(
 }
 
 #[tauri::command]
+async fn apply_camera_config(
+    runtime: State<'_, AppRuntime>,
+    device_id: String,
+    format_id: String,
+    requested_fps: f32,
+) -> Result<CommandReceipt, String> {
+    let before = runtime
+        .camera
+        .get_state()
+        .await
+        .map_err(error_message)?
+        .value;
+    let expected_size = before
+        .available_devices
+        .iter()
+        .find(|device| device.id == device_id)
+        .and_then(|device| device.formats.iter().find(|format| format.id == format_id))
+        .map(|format| (format.width, format.height));
+    let receipt = submit_camera(
+        &runtime,
+        CameraCommandKind::ApplyConfig {
+            device_id,
+            format_id,
+            requested_fps,
+        },
+    )
+    .await?;
+    if before.lifecycle == vision_contracts::CameraLifecycle::Streaming {
+        let deadline = tokio::time::Instant::now() + std::time::Duration::from_secs(3);
+        loop {
+            let current = runtime
+                .camera
+                .get_state()
+                .await
+                .map_err(error_message)?
+                .value;
+            let size_matches = expected_size.is_none_or(|(width, height)| {
+                current.frame_width == width && current.frame_height == height
+            });
+            if current.frame_id > before.frame_id && size_matches {
+                break;
+            }
+            if tokio::time::Instant::now() >= deadline {
+                return Err(
+                    "camera accepted the configuration but did not produce a matching frame".into(),
+                );
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        }
+    }
+    Ok(receipt)
+}
+
+#[tauri::command]
+async fn start_live_pipeline(runtime: State<'_, AppRuntime>) -> Result<(), String> {
+    submit_camera(&runtime, CameraCommandKind::RefreshDevices).await?;
+    let camera = runtime
+        .camera
+        .get_state()
+        .await
+        .map_err(error_message)?
+        .value;
+    if !matches!(
+        camera.lifecycle,
+        vision_contracts::CameraLifecycle::Ready | vision_contracts::CameraLifecycle::Streaming
+    ) {
+        submit_camera(&runtime, CameraCommandKind::Connect).await?;
+    }
+    submit_camera(&runtime, CameraCommandKind::StartStream).await?;
+    let vision = runtime
+        .vision
+        .get_state()
+        .await
+        .map_err(error_message)?
+        .value;
+    if vision.selected_algorithm != AlgorithmId::TemplateNcc || vision.has_template {
+        submit_vision(&runtime, VisionCommandKind::StartProcessing).await?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+async fn stop_live_pipeline(runtime: State<'_, AppRuntime>) -> Result<(), String> {
+    let recorder = runtime
+        .recorder
+        .get_state()
+        .await
+        .map_err(error_message)?
+        .value;
+    if recorder.lifecycle == vision_contracts::RecorderLifecycle::Recording {
+        submit_recorder(&runtime, RecorderCommandKind::StopRecording).await?;
+    }
+    submit_vision(&runtime, VisionCommandKind::StopProcessing).await?;
+    submit_camera(&runtime, CameraCommandKind::StopStream).await?;
+    Ok(())
+}
+
+#[tauri::command]
 async fn start_camera(runtime: State<'_, AppRuntime>) -> Result<CommandReceipt, String> {
     submit_camera(&runtime, CameraCommandKind::StartStream).await
 }
@@ -278,6 +376,9 @@ pub fn run() {
             refresh_camera_devices,
             select_camera_device,
             select_camera_format,
+            apply_camera_config,
+            start_live_pipeline,
+            stop_live_pipeline,
             start_camera,
             stop_camera,
             set_requested_fps,

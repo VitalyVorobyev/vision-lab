@@ -14,19 +14,15 @@ import { useRoiInteraction } from "../hooks/useRoiInteraction";
 import { useReplay } from "../hooks/useReplay";
 import { useSystemView } from "../hooks/useSystemView";
 import {
+  applyCameraConfig,
   captureTemplate,
-  connectCamera,
-  refreshCameraDevices,
   selectAlgorithm,
-  selectCameraDevice,
-  selectCameraFormat,
-  setRequestedFps,
   setRingGridTargetConfig,
   setRoi,
-  startCamera,
+  startLivePipeline,
   startProcessing,
   startRecording,
-  stopCamera,
+  stopLivePipeline,
   stopProcessing,
   stopRecording,
 } from "../tauri/commands";
@@ -68,13 +64,30 @@ export function App() {
   });
 
   const error = commands.error ?? system.error ?? latestFrame.error;
-  const runChess = useCallback(async () => {
-    await refreshCameraDevices();
-    await connectCamera();
-    await startCamera();
-    await selectAlgorithm("ChessCorners");
-    await startProcessing();
-  }, []);
+  const changeAlgorithm = useCallback(
+    async (algorithm: AlgorithmId) => {
+      const wasProcessing = vision?.lifecycle === "Processing";
+      if (wasProcessing) await stopProcessing();
+      await selectAlgorithm(algorithm);
+      if (wasProcessing && algorithm !== "TemplateNcc") await startProcessing();
+    },
+    [vision?.lifecycle],
+  );
+
+  const applyRingGridConfig = useCallback(
+    async (config: RingGridTargetConfig) => {
+      const wasProcessing = vision?.lifecycle === "Processing";
+      if (wasProcessing) await stopProcessing();
+      await setRingGridTargetConfig(config);
+      if (wasProcessing) await startProcessing();
+    },
+    [vision?.lifecycle],
+  );
+
+  const captureAndRunTemplate = useCallback(async () => {
+    await captureTemplate();
+    if (system.view?.camera.value.lifecycle === "Streaming") await startProcessing();
+  }, [system.view?.camera.value.lifecycle]);
 
   return (
     <AppShell
@@ -85,38 +98,29 @@ export function App() {
       onToggleOverlay={(key: OverlayKey) =>
         setOverlays((current) => ({ ...current, [key]: !current[key] }))
       }
-      onCaptureTemplate={() => void commands.execute("capture-template", captureTemplate)}
+      onCaptureTemplate={() => void commands.execute("capture-template", captureAndRunTemplate)}
       onClearRoi={() => void commands.execute("clear-roi", () => setRoi(null))}
-      onConnectCamera={() => void commands.execute("connect-camera", connectCamera)}
       onDismissError={() => {
         commands.clearError();
         system.clearError();
         latestFrame.clearError();
       }}
-      onRunChess={() => void commands.execute("run-chess", runChess)}
-      onRefreshCameraDevices={() =>
-        void commands.execute("refresh-camera-devices", refreshCameraDevices)
-      }
       onSelectAlgorithm={(algorithm: AlgorithmId) =>
-        void commands.execute("select-algorithm", () => selectAlgorithm(algorithm))
+        void commands.execute("select-algorithm", () => changeAlgorithm(algorithm))
       }
       onSetRingGridTargetConfig={(config: RingGridTargetConfig) =>
-        void commands.execute("set-ringgrid-target-config", () => setRingGridTargetConfig(config))
+        void commands.execute("set-ringgrid-target-config", () => applyRingGridConfig(config))
       }
-      onSelectCameraDevice={(deviceId: string) =>
-        void commands.execute("select-camera-device", () => selectCameraDevice(deviceId))
+      onApplyCameraConfig={(deviceId: string, formatId: string, fps: number) =>
+        void commands.execute("apply-camera-config", () =>
+          applyCameraConfig(deviceId, formatId, fps),
+        )
       }
-      onSelectCameraFormat={(formatId: string) =>
-        void commands.execute("select-camera-format", () => selectCameraFormat(formatId))
+      onStartPipeline={() => void commands.execute("start-pipeline", startLivePipeline)}
+      onStopPipeline={() => void commands.execute("stop-pipeline", stopLivePipeline)}
+      onStartRecording={(maxFps: number) =>
+        void commands.execute("start-recording", () => startRecording(maxFps))
       }
-      onSetRequestedFps={(fps: number) =>
-        void commands.execute("set-requested-fps", () => setRequestedFps(fps))
-      }
-      onStartCamera={() => void commands.execute("start-camera", startCamera)}
-      onStartProcessing={() => void commands.execute("start-processing", startProcessing)}
-      onStartRecording={() => void commands.execute("start-recording", () => startRecording(8))}
-      onStopCamera={() => void commands.execute("stop-camera", stopCamera)}
-      onStopProcessing={() => void commands.execute("stop-processing", stopProcessing)}
       onStopRecording={() => void commands.execute("stop-recording", stopRecording)}
       pending={commands.isPending}
       pendingRoi={roi.pendingRoi}

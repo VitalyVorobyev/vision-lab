@@ -36,7 +36,6 @@ function drawFrame(
     canvas.height = 480;
     context.fillStyle = "#0d1116";
     context.fillRect(0, 0, canvas.width, canvas.height);
-    drawEmptyState(context, canvas);
     return;
   }
 
@@ -103,11 +102,4 @@ function drawDetection(
     context.fill();
     context.stroke();
   }
-}
-
-function drawEmptyState(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement) {
-  context.fillStyle = "#687482";
-  context.font = "16px ui-sans-serif, system-ui, sans-serif";
-  context.textAlign = "center";
-  context.fillText("Waiting for camera frames", canvas.width / 2, canvas.height / 2);
 }

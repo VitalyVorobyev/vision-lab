@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<meta name="design_doc_mode" content="canvas">
+<template id="__bundler_thumbnail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#101317"/><rect x="30" y="30" width="40" height="40" fill="none" stroke="#d7a936" stroke-width="2"/><circle cx="40" cy="40" r="2.5" fill="#8ee0bb"/><circle cx="50" cy="40" r="2.5" fill="#8ee0bb"/><circle cx="60" cy="40" r="2.5" fill="#8ee0bb"/><circle cx="40" cy="50" r="2.5" fill="#8ee0bb"/><circle cx="50" cy="50" r="2.5" fill="#8ee0bb"/><circle cx="60" cy="50" r="2.5" fill="#8ee0bb"/><circle cx="40" cy="60" r="2.5" fill="#8ee0bb"/><circle cx="50" cy="60" r="2.5" fill="#8ee0bb"/><circle cx="60" cy="60" r="2.5" fill="#8ee0bb"/></svg></template>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+ --app:#101317;--canvas:#0d1116;--surf:#171b20;--surf-m:#14181d;--surf-s:#20262c;--surf-h:#28303a;--dis:#1b2026;--bd:#2a3037;--bd-soft:#222831;
+ --tx:#edf1f4;--mut:#8e9aa5;--acc:#d7a936;--acc-s:#e2b94c;--acc-t:#f2cf67;--acc-c:#18130a;--ok:#4fb286;--ok-t:#8ee0bb;--dng:#c95d5d;--dng-t:#ffcbcb;
+ --l-key:#8ee0bb;--l-box:#e2b94c;--l-poly:#58cdd6;--l-ell:#c19be6;--l-grid:#62d1bf;--l-mask:#e58fb8;
+ --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+body{margin:0;background:#0a0c0f;font-family:Inter,system-ui,sans-serif}
+*{box-sizing:border-box}
+.dv-turn{padding:44px 48px 40px;border-bottom:1px solid rgba(255,255,255,.06);scroll-margin-top:16px}
+.dv-thd{display:flex;align-items:baseline;gap:11px;margin:0 0 6px}
+.dv-tid{font:600 10px var(--mono);padding:3px 7px;background:var(--acc);color:var(--acc-c);border-radius:4px;text-decoration:none}
+.dv-tname{font:600 14px/1.3 Inter;color:#eef2f5}
+.dv-tsub{font:400 12.5px/1.5 Inter;color:#8b97a2;max-width:760px;margin:0 0 26px}
+.dv-opts{display:flex;flex-wrap:wrap;gap:34px;align-items:flex-start}
+.dv-opt{flex:none;display:flex;flex-direction:column;gap:11px;scroll-margin-top:16px}
+.dv-oid{font:600 10.5px var(--mono);padding:3px 7px;background:rgba(255,255,255,.09);color:#cdd5dc;border-radius:5px;text-decoration:none}
+.dv-opt:target .dv-oid{background:#2a78d6;color:#fff}
+.dv-olabel{display:flex;align-items:baseline;gap:9px;font:400 12px/1.4 Inter;color:#9aa5af;max-width:1180px}
+.dv-olabel b{color:#dbe1e6;font-weight:600}
+.dv-next{margin:30px 0 0;font:12.5px/1.7 Inter;color:#8b97a2}
+.dv-next a{color:#cdd5dc}
+
+/* ---- Vision Lab component kit (shared across mockups) ---- */
+.vl{font:13px/1.45 Inter,system-ui,sans-serif;color:var(--tx);background:var(--app);border:1px solid #000;border-radius:9px;overflow:hidden;box-shadow:0 24px 60px -20px rgba(0,0,0,.7)}
+.vl-title{display:flex;align-items:center;height:30px;padding:0 12px;background:var(--surf-m);border-bottom:1px solid var(--bd);position:relative}
+.vl-lights{display:flex;gap:7px}
+.vl-lights i{width:11px;height:11px;border-radius:50%;display:block}
+.vl-tt{position:absolute;left:0;right:0;text-align:center;font-size:12px;color:var(--mut);font-weight:500;pointer-events:none}
+.vl-top{display:flex;align-items:center;gap:2px;height:48px;padding:0 8px 0 14px;background:var(--surf);border-bottom:1px solid var(--bd)}
+.vl-mark{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13.5px;margin-right:14px;letter-spacing:-.01em}
+.vl-mark span{width:11px;height:11px;background:var(--acc);transform:rotate(45deg);border-radius:2px}
+.vl-tab{height:48px;display:inline-flex;align-items:center;padding:0 14px;font-size:13px;font-weight:500;color:var(--mut);border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.vl-tab.on{color:var(--tx);border-bottom-color:var(--acc)}
+.vl-tab:hover{color:var(--tx)}
+.vl-health{margin-left:auto;display:flex;align-items:stretch;gap:0}
+.vl-hi{display:flex;flex-direction:column;justify-content:center;padding:0 15px;border-left:1px solid var(--bd);min-width:96px}
+.vl-hk{font-size:10px;color:var(--mut);letter-spacing:.03em}
+.vl-hv{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;margin-top:2px}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.dot.ok{background:var(--ok)}.dot.idle{background:var(--mut)}.dot.warn{background:var(--acc)}.dot.err{background:var(--dng)}
+.vl-eyebrow{font:600 10.5px Inter;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+.vl-panel{border:1px solid var(--bd);background:var(--surf)}
+.vl-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:34px;padding:0 12px;border:1px solid var(--bd);border-radius:6px;background:var(--surf-s);color:var(--tx);font:500 12.5px Inter;cursor:pointer;white-space:nowrap}
+.vl-btn:hover{border-color:var(--acc);background:var(--surf-h)}
+.vl-btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-c);font-weight:600}
+.vl-btn.pri:hover{background:var(--acc-s)}
+.vl-btn.gh{background:transparent;border-color:transparent;color:var(--mut)}
+.vl-btn.gh:hover{border-color:var(--bd);background:var(--surf-s);color:var(--tx)}
+.vl-btn.sm{min-height:28px;padding:0 9px;font-size:11.5px;gap:6px}
+.vl-ic{width:15px;height:15px;flex:none}
+.vl-metric{border:1px solid var(--bd);background:var(--surf-m);padding:7px 11px}
+.vl-metric .l{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vl-metric .v{font-size:13px;font-weight:600;margin-top:3px}
+.vl-metric .v.ok{color:var(--ok-t)}.vl-metric .v.warn{color:var(--acc-t)}
+.vl-pill{display:inline-flex;align-items:center;gap:6px;min-height:22px;padding:0 8px;border:1px solid var(--bd);border-radius:6px;font-size:11px;font-weight:600}
+.vl-pill.ok{border-color:rgba(79,178,134,.5);background:rgba(79,178,134,.14);color:var(--ok-t)}
+.vl-pill.acc{border-color:rgba(215,169,54,.55);background:rgba(215,169,54,.14);color:var(--acc-t)}
+.vl-pill.dng{border-color:rgba(201,93,93,.5);background:rgba(201,93,93,.14);color:var(--dng-t)}
+.vl-chip{display:inline-flex;align-items:center;height:26px;padding:0 11px;border:1px solid var(--bd);border-radius:6px;font-size:12px;color:var(--mut);cursor:pointer;background:var(--surf-m)}
+.vl-chip.on{border-color:var(--acc);color:var(--acc-t);background:rgba(215,169,54,.1)}
+.vl-seg{display:flex;padding:3px;background:var(--canvas);border:1px solid var(--bd);border-radius:7px;gap:3px}
+.vl-seg button{flex:1;height:28px;border:0;background:transparent;color:var(--mut);font:500 12px Inter;border-radius:5px;cursor:pointer}
+.vl-seg button.on{background:var(--surf-h);color:var(--tx)}
+.vl-field{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border:1px solid var(--bd);border-radius:6px;background:var(--canvas);color:var(--tx);font-size:12.5px}
+.vl-num{width:78px;text-align:right;justify-content:flex-end}
+.vl-num input{width:100%;border:0;background:transparent;color:var(--tx);font:600 12.5px var(--mono);text-align:right;outline:none;padding:0}
+.vl-num .u{font-size:10.5px;color:var(--mut)}
+.vl-sel{min-width:126px;justify-content:space-between;color:var(--tx);cursor:pointer}
+.vl-sel svg{width:12px;height:12px;color:var(--mut)}
+.vl-tog{width:38px;height:22px;border-radius:11px;border:1px solid var(--bd);position:relative;cursor:pointer;flex:none}
+.vl-tog i{position:absolute;top:2px;width:16px;height:16px;border-radius:50%;background:var(--mut);transition:.15s}
+.vl-tog.on{background:rgba(215,169,54,.25);border-color:var(--acc)}
+.vl-tog.on i{left:18px;background:var(--acc-s)}
+.vl-tog.off i{left:2px}
+.vl-sld{width:120px;height:6px;border-radius:3px;background:var(--canvas);border:1px solid var(--bd);position:relative}
+.vl-sld .f{position:absolute;left:0;top:0;bottom:0;background:var(--acc);border-radius:3px}
+.vl-sld .k{position:absolute;top:50%;width:13px;height:13px;border-radius:50%;background:var(--acc-s);border:2px solid var(--surf);transform:translate(-50%,-50%)}
+.vl-sec{border-top:1px solid var(--bd)}
+.vl-sech{display:flex;align-items:center;justify-content:space-between;padding:11px 16px 9px;cursor:pointer}
+.vl-sech .t{font-size:12px;font-weight:600}
+.vl-sech svg{width:13px;height:13px;color:var(--mut)}
+.vl-prow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 16px}
+.vl-prow .pl{font-size:12.5px;color:var(--tx)}
+.vl-search{display:flex;align-items:center;gap:8px;height:34px;padding:0 11px;border:1px solid var(--bd);border-radius:6px;background:var(--canvas);color:var(--mut);font-size:12.5px}
+.vl-search svg{width:14px;height:14px}
+.vl-stage{position:relative;flex:1;min-height:0;background:var(--canvas);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.vl-feed{position:absolute;inset:0;background:
+  radial-gradient(120% 90% at 50% 40%,rgba(255,255,255,.05),transparent 70%),
+  repeating-conic-gradient(from 0deg,#20262d 0% 25%,#2e373f 0% 50%);
+  background-size:auto,74px 74px;background-position:center;filter:saturate(0)}
+.vl-vig{position:absolute;inset:0;background:radial-gradient(130% 100% at 50% 45%,transparent 55%,rgba(0,0,0,.55))}
+.vl-lay{position:absolute;top:12px;right:12px;width:198px;background:rgba(13,17,22,.9);border:1px solid var(--bd);border-radius:8px;backdrop-filter:blur(8px);overflow:hidden}
+.vl-lay h4{margin:0;padding:9px 12px 8px;font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.vl-lrow{display:flex;align-items:center;gap:9px;padding:6px 12px;cursor:pointer;font-size:12px}
+.vl-lrow:hover{background:var(--surf-s)}
+.vl-lrow .sw{width:11px;height:11px;border-radius:3px;flex:none;border:1px solid rgba(255,255,255,.25)}
+.vl-lrow .nm{flex:1;color:var(--tx)}
+.vl-lrow.offr .nm{color:var(--mut)}
+.vl-lrow .vis{width:15px;height:15px;color:var(--mut)}
+.vl-lrow.offr .vis{opacity:.35}
+.vl-lchip{position:absolute;display:flex;align-items:center;gap:6px;height:23px;padding:0 8px;background:rgba(13,17,22,.92);border:1px solid var(--bd);border-radius:6px;font-size:11px;font-weight:600;white-space:nowrap;backdrop-filter:blur(6px)}
+.vl-lchip .d{width:7px;height:7px;border-radius:2px;flex:none}
+.vl-lchip .c{color:var(--mut);font-weight:500;font-family:var(--mono);font-size:10.5px}
+.vl-dock{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:7px;background:rgba(20,24,29,.92);border:1px solid var(--bd);border-radius:10px;backdrop-filter:blur(10px);box-shadow:0 10px 30px -8px rgba(0,0,0,.6)}
+.vl-dock .div{width:1px;height:24px;background:var(--bd);margin:0 3px}
+.vl-scroll::-webkit-scrollbar{width:9px}
+.vl-scroll::-webkit-scrollbar-thumb{background:#2c343d;border-radius:5px;border:2px solid var(--surf)}
+.vl-scroll::-webkit-scrollbar-track{background:transparent}
+.vl-rail{width:66px;flex:none;background:var(--surf-m);border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:8px 0;gap:2px}
+.vl-rbtn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0;cursor:pointer;color:var(--mut);border-left:2px solid transparent;position:relative}
+.vl-rbtn svg{width:21px;height:21px}
+.vl-rbtn span{font-size:9px;font-weight:500;letter-spacing:.02em}
+.vl-rbtn:hover{color:var(--tx);background:var(--surf)}
+.vl-rbtn.on{color:var(--acc-t);border-left-color:var(--acc);background:var(--surf)}
+.vl-mono{font-family:var(--mono)}
+.vl-tree{font-size:12.5px}
+.vl-tgrp{padding:8px 12px 3px;font:600 10px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);display:flex;align-items:center;gap:6px}
+.vl-titem{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 26px;color:#c3cbd2;cursor:pointer;border-radius:0}
+.vl-titem:hover{background:var(--surf-s)}
+.vl-titem.on{background:rgba(215,169,54,.12);color:var(--acc-t);box-shadow:inset 2px 0 0 var(--acc)}
+.vl-titem .d{width:6px;height:6px;border-radius:50%;flex:none;background:var(--mut)}
+.vl-log{display:grid;grid-template-columns:74px 46px 66px 1fr;gap:10px;padding:4px 14px;font-family:var(--mono);font-size:11px;border-bottom:1px solid var(--bd-soft);align-items:baseline}
+.vl-log .ts{color:#67727d}
+.vl-log .lv{font-weight:600}
+.vl-log .lv.INFO{color:#7fb0ee}.vl-log .lv.WARN{color:var(--acc-t)}.vl-log .lv.ERROR{color:var(--dng-t)}
+.vl-log .sr{color:var(--mut)}
+.vl-log .ms{color:#d2d9df}
+.vl-dtab{display:flex;gap:2px;padding:0 10px;background:var(--surf-m);border-bottom:1px solid var(--bd)}
+.vl-dtab button{height:34px;padding:0 12px;border:0;background:transparent;color:var(--mut);font:500 12px Inter;border-bottom:2px solid transparent;cursor:pointer}
+.vl-dtab button.on{color:var(--tx);border-bottom-color:var(--acc)}
+.vl-cmd{position:absolute;left:50%;top:52px;transform:translateX(-50%);width:520px;background:var(--surf);border:1px solid #3a434d;border-radius:12px;box-shadow:0 30px 70px -18px rgba(0,0,0,.75);overflow:hidden}
+.vl-cmdi{display:flex;align-items:center;gap:11px;padding:14px 16px;border-bottom:1px solid var(--bd)}
+.vl-cmdi svg{width:18px;height:18px;color:var(--mut)}
+.vl-cmdi input{flex:1;border:0;background:transparent;color:var(--tx);font:400 15px Inter;outline:none}
+.vl-cmdi .kbd{font:600 10px var(--mono);color:var(--mut);border:1px solid var(--bd);border-radius:4px;padding:2px 6px}
+.vl-cmdgrp{padding:8px 16px 3px;font:600 10px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.vl-cmdr{display:flex;align-items:center;gap:11px;padding:8px 16px;cursor:pointer;font-size:13px}
+.vl-cmdr:hover,.vl-cmdr.on{background:var(--surf-h)}
+.vl-cmdr.on{box-shadow:inset 2px 0 0 var(--acc)}
+.vl-cmdr .ci{width:26px;height:26px;border-radius:6px;background:var(--surf-m);border:1px solid var(--bd);display:grid;place-items:center;flex:none}
+.vl-cmdr .ci svg{width:14px;height:14px;color:var(--acc-t)}
+.vl-cmdr .cn{flex:1}
+.vl-cmdr .ck{font:500 10px var(--mono);color:#67727d}
+.vl-cmdf{display:flex;gap:16px;padding:9px 16px;border-top:1px solid var(--bd);font:500 10.5px var(--mono);color:#67727d}
+.vl-edge{position:absolute;right:0;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;display:flex;align-items:center;gap:8px;padding:14px 7px;background:var(--surf);border:1px solid var(--bd);border-right:0;border-radius:8px 0 0 8px;font-size:11px;font-weight:600;color:var(--mut);cursor:pointer}
+</style>
+</helmet>
+
+<section class="dv-turn" id="t2">
+  <div class="dv-thd"><a class="dv-tid" href="#t2">2</a><span class="dv-tname">Full concept — the four tabs, ready for Claude Code handoff</span></div>
+  <p class="dv-tsub">Chosen direction <a class="dv-oid" href="#1a">1a</a> (Command Console) completed across every tab. Canvas is <a class="dv-oid" href="#1a">1a</a> above; here are the other three: <a class="dv-oid" href="#2a">2a</a> Algorithm config (the comprehensive home for large configs) · <a class="dv-oid" href="#2b">2b</a> Camera config · <a class="dv-oid" href="#2c">2c</a> Logs &amp; health. Same tokens, same left-rail tool families (Corners · Circles · Calib · Pattern · +Add), same overlay language throughout.</p>
+  <div class="dv-opts">
+
+    <!-- ============ 2a Algorithm config ============ -->
+    <div class="dv-opt" id="2a">
+      <div class="dv-olabel"><a class="dv-oid" href="#2a">2a</a><span><b>Algorithm config tab</b> — the comprehensive home. Tool tree (families, extensible) · full tiered parameter form with search &amp; collapsible sections · presets with save/diff · live validation. This is where the 40+ params from the canvas inspector's "Open full configuration" land.</span></div>
+      <div class="vl" style="width:1200px">
+        <div class="vl-title"><div class="vl-lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div><div class="vl-tt">Vision Lab</div></div>
+        <div class="vl-top">
+          <div class="vl-mark"><span></span>Vision Lab</div>
+          <div class="vl-tab">Canvas</div>
+          <div class="vl-tab on">Algorithm config</div>
+          <div class="vl-tab">Camera config</div>
+          <div class="vl-tab">Logs &amp; health</div>
+          <div class="vl-health"><div class="vl-hi"><span class="vl-hk">Vision</span><span class="vl-hv"><i class="dot ok"></i>Running</span></div><div class="vl-hi"><span class="vl-hk">Active</span><span class="vl-hv">Chess corners</span></div></div>
+        </div>
+        <div style="display:flex;height:672px">
+          <!-- tool tree -->
+          <div class="vl-scroll vl-tree" style="width:238px;flex:none;background:var(--surf-m);border-right:1px solid var(--bd);overflow-y:auto">
+            <div style="padding:11px 12px 10px"><div class="vl-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Search algorithms…</div></div>
+            <div class="vl-tgrp"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 15l6-6 6 6"/></svg>Corners</div>
+            <div class="vl-titem on"><span class="d" style="background:var(--l-grid)"></span>Chess corners</div>
+            <div class="vl-titem"><span class="d"></span>Checkerboard refine</div>
+            <div class="vl-titem"><span class="d"></span>Charuco</div>
+            <div class="vl-tgrp"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 15l6-6 6 6"/></svg>Circles</div>
+            <div class="vl-titem"><span class="d"></span>Symmetric grid</div>
+            <div class="vl-titem"><span class="d"></span>Asymmetric grid</div>
+            <div class="vl-titem"><span class="d"></span>Blob detector</div>
+            <div class="vl-tgrp"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 15l6-6 6 6"/></svg>Calibration targets</div>
+            <div class="vl-titem"><span class="d"></span>Ring grid target</div>
+            <div class="vl-titem"><span class="d"></span>AprilTag board</div>
+            <div class="vl-tgrp"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg>Pattern matching</div>
+            <div style="padding:10px 12px"><div class="vl-btn sm gh" style="width:100%;border:1px dashed var(--bd)">+ Register algorithm</div></div>
+          </div>
+          <!-- main form -->
+          <div style="flex:1;display:flex;flex-direction:column;min-width:0;background:var(--surf)">
+            <div style="display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid var(--bd)">
+              <div style="flex:1"><div class="vl-eyebrow">Corners · Algorithm</div><div style="font-size:17px;font-weight:600;margin-top:3px">Chess corners</div></div>
+              <div class="vl-seg" style="width:190px"><button class="on">Basic</button><button>Advanced</button></div>
+              <div class="vl-search" style="width:200px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Filter parameters…</div>
+            </div>
+            <div class="vl-scroll" style="flex:1;overflow-y:auto">
+              <div class="vl-sec" style="border-top:0"><div class="vl-sech"><span class="t">Geometry</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></div><div style="padding-bottom:8px">
+                <div class="vl-prow"><span class="pl">Board columns</span><div class="vl-field vl-num"><input value="9"></div></div>
+                <div class="vl-prow"><span class="pl">Board rows</span><div class="vl-field vl-num"><input value="6"></div></div>
+                <div class="vl-prow"><span class="pl">Square size</span><div class="vl-field vl-num"><input value="25.0"><span class="u">mm</span></div></div>
+                <div class="vl-prow"><span class="pl">Origin marker</span><div class="vl-field vl-sel">Top-left<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div></div>
+              </div></div>
+              <div class="vl-sec"><div class="vl-sech"><span class="t">Detection</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></div><div style="padding-bottom:8px">
+                <div class="vl-prow"><span class="pl">Adaptive threshold</span><div class="vl-field vl-sel">Gaussian<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div></div>
+                <div class="vl-prow"><span class="pl">Block size</span><div style="display:flex;align-items:center;gap:10px"><div class="vl-sld"><div class="f" style="width:42%"></div><div class="k" style="left:42%"></div></div><span class="vl-mono" style="font-size:11.5px;width:20px">21</span></div></div>
+                <div class="vl-prow"><span class="pl">Normalize image</span><div class="vl-tog on"><i></i></div></div>
+                <div class="vl-prow"><span class="pl">Filter quads</span><div class="vl-tog on"><i></i></div></div>
+              </div></div>
+              <div class="vl-sec"><div class="vl-sech"><span class="t">Sub-pixel refinement</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></div><div style="padding-bottom:8px">
+                <div class="vl-prow"><span class="pl">Enable</span><div class="vl-tog on"><i></i></div></div>
+                <div class="vl-prow"><span class="pl">Window size</span><div class="vl-field vl-num"><input value="11"><span class="u">px</span></div></div>
+                <div class="vl-prow"><span class="pl">Max iterations</span><div class="vl-field vl-num"><input value="30"></div></div>
+                <div class="vl-prow"><span class="pl">Epsilon</span><div class="vl-field vl-num"><input value="0.001"></div></div>
+              </div></div>
+              <div class="vl-sec"><div class="vl-sech"><span class="t">Output mapping</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></div><div style="padding-bottom:8px">
+                <div class="vl-prow"><span class="pl">Coordinate space</span><div class="vl-field vl-sel">Board frame<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div></div>
+                <div class="vl-prow"><span class="pl">Emit corner IDs</span><div class="vl-tog on"><i></i></div></div>
+                <div class="vl-prow"><span class="pl">Overlay layer</span><div class="vl-field vl-sel" style="gap:7px"><span style="width:10px;height:10px;border-radius:3px;background:var(--l-grid)"></span>Grid / target<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div></div>
+              </div></div>
+              <div class="vl-sec"><div class="vl-sech"><span class="t">Performance</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:11px 18px;border-top:1px solid var(--bd)"><span style="font-size:11.5px;color:var(--acc-t)">● Unsaved changes</span><div style="flex:1"></div><div class="vl-btn gh">Revert</div><div class="vl-btn">Save as preset</div><div class="vl-btn pri">Apply</div></div>
+          </div>
+          <!-- presets + validation -->
+          <aside style="width:300px;flex:none;background:var(--surf-m);border-left:1px solid var(--bd);display:flex;flex-direction:column">
+            <div style="padding:13px 16px 10px;border-bottom:1px solid var(--bd)"><div class="vl-eyebrow">Presets</div></div>
+            <div style="padding:8px 12px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--bd)">
+              <div class="vl-panel" style="padding:9px 11px;border-color:var(--acc);background:rgba(215,169,54,.08);display:flex;align-items:center;justify-content:space-between"><div><div style="font-size:12.5px;font-weight:600;color:var(--acc-t)">Default</div><div style="font-size:10.5px;color:var(--mut);margin-top:1px">Active · 2 params changed</div></div><span class="vl-pill acc" style="min-height:20px">diff</span></div>
+              <div class="vl-panel" style="padding:9px 11px;display:flex;align-items:center;justify-content:space-between"><div><div style="font-size:12.5px;font-weight:600">Fine grid</div><div style="font-size:10.5px;color:var(--mut);margin-top:1px">block 31 · win 15px</div></div></div>
+              <div class="vl-panel" style="padding:9px 11px;display:flex;align-items:center;justify-content:space-between"><div><div style="font-size:12.5px;font-weight:600">Robust / low-light</div><div style="font-size:10.5px;color:var(--mut);margin-top:1px">normalize on</div></div></div>
+            </div>
+            <div style="padding:13px 16px 8px"><div class="vl-eyebrow">Validation</div></div>
+            <div style="padding:0 12px;display:flex;flex-direction:column;gap:8px">
+              <div class="vl-metric"><div class="l">Last self-test</div><div class="v ok">Passed · 0.21 px RMS</div></div>
+              <div class="vl-metric"><div class="l">Detection rate (100 fr)</div><div class="v">98 / 100</div></div>
+            </div>
+            <div style="margin-top:auto;padding:12px"><div class="vl-btn" style="width:100%"><svg class="vl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12a8 8 0 018-8 8 8 0 016 2.7L22 9M22 4v5h-5"/></svg>Run self-test</div></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 2b Camera config ============ -->
+    <div class="dv-opt" id="2b">
+      <div class="dv-olabel"><a class="dv-oid" href="#2b">2b</a><span><b>Camera config tab</b> — device list + connection · format / resolution / fps / pixel format · exposure &amp; gain sliders · ROI · trigger. Mirrors your <span class="vl-mono">CameraState</span> / <span class="vl-mono">FrameMeta</span> domain.</span></div>
+      <div class="vl" style="width:1200px">
+        <div class="vl-title"><div class="vl-lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div><div class="vl-tt">Vision Lab</div></div>
+        <div class="vl-top">
+          <div class="vl-mark"><span></span>Vision Lab</div>
+          <div class="vl-tab">Canvas</div>
+          <div class="vl-tab">Algorithm config</div>
+          <div class="vl-tab on">Camera config</div>
+          <div class="vl-tab">Logs &amp; health</div>
+          <div class="vl-health"><div class="vl-hi"><span class="vl-hk">Camera</span><span class="vl-hv"><i class="dot ok"></i>Streaming</span></div><div class="vl-hi"><span class="vl-hk">Format</span><span class="vl-hv">Gray8</span></div></div>
+        </div>
+        <div style="display:flex;height:672px">
+          <!-- device list -->
+          <div class="vl-scroll" style="width:250px;flex:none;background:var(--surf-m);border-right:1px solid var(--bd);overflow-y:auto">
+            <div style="padding:12px 14px 8px;display:flex;align-items:center;justify-content:space-between"><span class="vl-eyebrow">Devices</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--mut)" stroke-width="1.8"><path d="M4 12a8 8 0 018-8 8 8 0 016 2.7L22 9M22 4v5h-5"/></svg></div>
+            <div style="padding:0 10px;display:flex;flex-direction:column;gap:7px">
+              <div class="vl-panel" style="padding:10px 11px;border-color:var(--acc);background:rgba(215,169,54,.08)"><div style="display:flex;align-items:center;gap:8px"><i class="dot ok"></i><span style="font-size:12.5px;font-weight:600;color:var(--acc-t)">FLIR BFS-U3-51S5M</span></div><div style="font-size:10.5px;color:var(--mut);margin-top:4px" class="vl-mono">USB3 · Mono · 2448×2048</div></div>
+              <div class="vl-panel" style="padding:10px 11px"><div style="display:flex;align-items:center;gap:8px"><i class="dot idle"></i><span style="font-size:12.5px;font-weight:600">Basler acA1920</span></div><div style="font-size:10.5px;color:var(--mut);margin-top:4px" class="vl-mono">GigE · Color · idle</div></div>
+              <div class="vl-panel" style="padding:10px 11px"><div style="display:flex;align-items:center;gap:8px"><i class="dot idle"></i><span style="font-size:12.5px;font-weight:600">Webcam (mock)</span></div><div style="font-size:10.5px;color:var(--mut);margin-top:4px" class="vl-mono">synthetic source</div></div>
+            </div>
+            <div style="padding:12px 10px"><div class="vl-btn sm" style="width:100%"><svg class="vl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Connect device</div></div>
+          </div>
+          <!-- settings -->
+          <div class="vl-scroll" style="flex:1;min-width:0;background:var(--surf);overflow-y:auto;padding:16px 20px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px"><div><div class="vl-eyebrow">Connected</div><div style="font-size:16px;font-weight:600;margin-top:3px">FLIR BFS-U3-51S5M</div></div><div style="display:flex;gap:8px"><span class="vl-pill ok">● Streaming</span><div class="vl-btn sm gh">Disconnect</div></div></div>
+            <div class="vl-eyebrow" style="margin:6px 0 10px">Stream format</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div class="vl-prow" style="padding:0"><span class="pl">Resolution</span><div class="vl-field vl-sel" style="min-width:150px">1920 × 1080<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div></div>
+              <div class="vl-prow" style="padding:0"><span class="pl">Frame rate</span><div class="vl-field vl-sel" style="min-width:150px">30 fps<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div></div>
+              <div class="vl-prow" style="padding:0"><span class="pl">Pixel format</span><div class="vl-seg" style="width:150px"><button class="on">Gray8</button><button>Rgb8</button></div></div>
+              <div class="vl-prow" style="padding:0"><span class="pl">Trigger mode</span><div class="vl-field vl-sel" style="min-width:150px">Continuous<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div></div>
+            </div>
+            <div class="vl-eyebrow" style="margin:20px 0 10px">Exposure &amp; gain</div>
+            <div class="vl-panel" style="padding:12px 14px">
+              <div class="vl-prow" style="padding:6px 0"><span class="pl">Auto exposure</span><div class="vl-tog off"><i></i></div></div>
+              <div class="vl-prow" style="padding:6px 0"><span class="pl">Exposure time</span><div style="display:flex;align-items:center;gap:12px"><div class="vl-sld" style="width:180px"><div class="f" style="width:33%"></div><div class="k" style="left:33%"></div></div><span class="vl-mono" style="font-size:11.5px;width:56px;text-align:right">8.33 ms</span></div></div>
+              <div class="vl-prow" style="padding:6px 0"><span class="pl">Gain</span><div style="display:flex;align-items:center;gap:12px"><div class="vl-sld" style="width:180px"><div class="f" style="width:20%"></div><div class="k" style="left:20%"></div></div><span class="vl-mono" style="font-size:11.5px;width:56px;text-align:right">2.4 dB</span></div></div>
+              <div class="vl-prow" style="padding:6px 0"><span class="pl">Gamma</span><div style="display:flex;align-items:center;gap:12px"><div class="vl-sld" style="width:180px"><div class="f" style="width:50%"></div><div class="k" style="left:50%"></div></div><span class="vl-mono" style="font-size:11.5px;width:56px;text-align:right">1.00</span></div></div>
+            </div>
+            <div class="vl-eyebrow" style="margin:20px 0 10px">Region of interest</div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+              <div class="vl-prow" style="padding:0;flex-direction:column;align-items:stretch;gap:5px"><span class="pl" style="font-size:11px;color:var(--mut)">Offset X</span><div class="vl-field vl-num" style="width:auto"><input value="0"><span class="u">px</span></div></div>
+              <div class="vl-prow" style="padding:0;flex-direction:column;align-items:stretch;gap:5px"><span class="pl" style="font-size:11px;color:var(--mut)">Offset Y</span><div class="vl-field vl-num" style="width:auto"><input value="0"><span class="u">px</span></div></div>
+              <div class="vl-prow" style="padding:0;flex-direction:column;align-items:stretch;gap:5px"><span class="pl" style="font-size:11px;color:var(--mut)">Width</span><div class="vl-field vl-num" style="width:auto"><input value="1920"></div></div>
+              <div class="vl-prow" style="padding:0;flex-direction:column;align-items:stretch;gap:5px"><span class="pl" style="font-size:11px;color:var(--mut)">Height</span><div class="vl-field vl-num" style="width:auto"><input value="1080"></div></div>
+            </div>
+          </div>
+          <!-- preview -->
+          <aside style="width:288px;flex:none;background:var(--surf-m);border-left:1px solid var(--bd);padding:14px">
+            <div class="vl-eyebrow" style="margin-bottom:10px">Live preview</div>
+            <div style="position:relative;height:150px;border:1px solid var(--bd);border-radius:6px;overflow:hidden"><div class="vl-feed"></div><div class="vl-vig"></div><div class="vl-lchip" style="left:8px;top:8px;height:20px"><span class="vl-pill ok" style="min-height:16px;font-size:10px">● Live</span></div></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+              <div class="vl-metric"><div class="l">Capture fps</div><div class="v">30.0</div></div>
+              <div class="vl-metric"><div class="l">Frame id</div><div class="v">18422</div></div>
+              <div class="vl-metric"><div class="l">Dropped</div><div class="v">0</div></div>
+              <div class="vl-metric"><div class="l">Bandwidth</div><div class="v">62 MB/s</div></div>
+              <div class="vl-metric"><div class="l">Temp</div><div class="v ok">41°C</div></div>
+              <div class="vl-metric"><div class="l">Resyncs</div><div class="v">0</div></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 2c Logs & health ============ -->
+    <div class="dv-opt" id="2c">
+      <div class="dv-olabel"><a class="dv-oid" href="#2c">2c</a><span><b>Logs &amp; health tab</b> — full-screen version of 1c's dock. Health metric strip with sparklines · component status · filterable, follow-able log stream.</span></div>
+      <div class="vl" style="width:1200px">
+        <div class="vl-title"><div class="vl-lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div><div class="vl-tt">Vision Lab</div></div>
+        <div class="vl-top">
+          <div class="vl-mark"><span></span>Vision Lab</div>
+          <div class="vl-tab">Canvas</div>
+          <div class="vl-tab">Algorithm config</div>
+          <div class="vl-tab">Camera config</div>
+          <div class="vl-tab on">Logs &amp; health</div>
+          <div class="vl-health"><div class="vl-hi"><span class="vl-hk">Uptime</span><span class="vl-hv">2:14:07</span></div><div class="vl-hi"><span class="vl-hk">Warnings</span><span class="vl-hv" style="color:var(--acc-t)">2</span></div><div class="vl-hi"><span class="vl-hk">Errors</span><span class="vl-hv" style="color:var(--dng-t)">1</span></div></div>
+        </div>
+        <!-- health strip -->
+        <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--bd);border-bottom:1px solid var(--bd)">
+          <div style="background:var(--surf);padding:12px 14px"><div style="font-size:11px;color:var(--mut)">CPU</div><div style="font-size:19px;font-weight:600;margin:2px 0 6px">34%</div><svg viewBox="0 0 100 24" preserveAspectRatio="none" style="width:100%;height:18px"><polyline points="0,18 15,14 30,16 45,9 60,12 75,7 100,10" fill="none" stroke="var(--acc)" stroke-width="1.5"/></svg></div>
+          <div style="background:var(--surf);padding:12px 14px"><div style="font-size:11px;color:var(--mut)">GPU</div><div style="font-size:19px;font-weight:600;margin:2px 0 6px">22%</div><svg viewBox="0 0 100 24" preserveAspectRatio="none" style="width:100%;height:18px"><polyline points="0,20 15,19 30,15 45,17 60,11 75,13 100,9" fill="none" stroke="var(--ok)" stroke-width="1.5"/></svg></div>
+          <div style="background:var(--surf);padding:12px 14px"><div style="font-size:11px;color:var(--mut)">Memory</div><div style="font-size:19px;font-weight:600;margin:2px 0 6px">3.1 GB</div><svg viewBox="0 0 100 24" preserveAspectRatio="none" style="width:100%;height:18px"><polyline points="0,14 15,13 30,13 45,12 60,12 75,11 100,11" fill="none" stroke="var(--l-poly)" stroke-width="1.5"/></svg></div>
+          <div style="background:var(--surf);padding:12px 14px"><div style="font-size:11px;color:var(--mut)">Queue depth</div><div style="font-size:19px;font-weight:600;margin:2px 0 6px;color:var(--acc-t)">3</div><svg viewBox="0 0 100 24" preserveAspectRatio="none" style="width:100%;height:18px"><polyline points="0,20 15,18 30,14 45,16 60,8 75,12 100,6" fill="none" stroke="var(--acc)" stroke-width="1.5"/></svg></div>
+          <div style="background:var(--surf);padding:12px 14px"><div style="font-size:11px;color:var(--mut)">Process fps</div><div style="font-size:19px;font-weight:600;margin:2px 0 6px">28.7</div><svg viewBox="0 0 100 24" preserveAspectRatio="none" style="width:100%;height:18px"><polyline points="0,8 15,9 30,7 45,10 60,8 75,9 100,11" fill="none" stroke="var(--ok)" stroke-width="1.5"/></svg></div>
+          <div style="background:var(--surf);padding:12px 14px"><div style="font-size:11px;color:var(--mut)">Latency</div><div style="font-size:19px;font-weight:600;margin:2px 0 6px">9.4 ms</div><svg viewBox="0 0 100 24" preserveAspectRatio="none" style="width:100%;height:18px"><polyline points="0,12 15,10 30,13 45,9 60,14 75,10 100,12" fill="none" stroke="var(--l-poly)" stroke-width="1.5"/></svg></div>
+        </div>
+        <div style="display:flex;height:518px">
+          <!-- log stream -->
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;background:var(--surf)">
+            <div style="display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid var(--bd)">
+              <div class="vl-chip on">All</div><div class="vl-chip">Info</div><div class="vl-chip" style="color:var(--acc-t)">Warn</div><div class="vl-chip" style="color:var(--dng-t)">Error</div>
+              <div class="vl-search" style="flex:1;margin-left:4px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Filter by source or text…</div>
+              <div class="vl-btn sm"><span style="display:flex;align-items:center;gap:6px"><i class="dot ok"></i>Follow</span></div>
+            </div>
+            <div class="vl-scroll" style="flex:1;overflow-y:auto">
+              <div class="vl-log"><span class="ts">12:04:29.118</span><span class="lv INFO">INFO</span><span class="sr">camera</span><span class="ms">Stream started · 1920×1080 @ 30 fps · Gray8</span></div>
+              <div class="vl-log"><span class="ts">12:04:29.204</span><span class="lv INFO">INFO</span><span class="sr">vision</span><span class="ms">Detector ChessCorners ready · sub-pixel on</span></div>
+              <div class="vl-log"><span class="ts">12:04:30.011</span><span class="lv INFO">INFO</span><span class="sr">vision</span><span class="ms">Detection · 35 corners · 98.2% · 4.2 ms</span></div>
+              <div class="vl-log"><span class="ts">12:04:30.556</span><span class="lv WARN">WARN</span><span class="sr">vision</span><span class="ms">Input queue depth 3 — throttling to 28 fps</span></div>
+              <div class="vl-log"><span class="ts">12:04:31.220</span><span class="lv INFO">INFO</span><span class="sr">tauri</span><span class="ms">IPC frame channel resynced · seq 18422</span></div>
+              <div class="vl-log"><span class="ts">12:04:32.004</span><span class="lv WARN">WARN</span><span class="sr">recorder</span><span class="ms">Session buffer 78% — consider flushing</span></div>
+              <div class="vl-log"><span class="ts">12:04:32.881</span><span class="lv ERROR">ERR</span><span class="sr">recorder</span><span class="ms">Disk write retry (1) · /sessions/2026-07-05</span></div>
+              <div class="vl-log"><span class="ts">12:04:33.112</span><span class="lv INFO">INFO</span><span class="sr">vision</span><span class="ms">Detection · 35 corners · 97.9% · 4.0 ms</span></div>
+              <div class="vl-log"><span class="ts">12:04:33.998</span><span class="lv INFO">INFO</span><span class="sr">vision</span><span class="ms">Detection · 35 corners · 98.4% · 3.9 ms</span></div>
+            </div>
+          </div>
+          <!-- component health -->
+          <aside style="width:288px;flex:none;background:var(--surf-m);border-left:1px solid var(--bd);padding:14px">
+            <div class="vl-eyebrow" style="margin-bottom:10px">Components</div>
+            <div style="display:flex;flex-direction:column;gap:7px">
+              <div class="vl-panel" style="padding:9px 11px;display:flex;align-items:center;justify-content:space-between"><span style="font-size:12.5px">Camera pipeline</span><span class="vl-pill ok" style="min-height:20px">Healthy</span></div>
+              <div class="vl-panel" style="padding:9px 11px;display:flex;align-items:center;justify-content:space-between"><span style="font-size:12.5px">Vision engine</span><span class="vl-pill ok" style="min-height:20px">Healthy</span></div>
+              <div class="vl-panel" style="padding:9px 11px;display:flex;align-items:center;justify-content:space-between"><span style="font-size:12.5px">Recorder</span><span class="vl-pill dng" style="min-height:20px">Degraded</span></div>
+              <div class="vl-panel" style="padding:9px 11px;display:flex;align-items:center;justify-content:space-between"><span style="font-size:12.5px">IPC bridge</span><span class="vl-pill ok" style="min-height:20px">Healthy</span></div>
+            </div>
+            <div class="vl-eyebrow" style="margin:18px 0 8px">Session</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div class="vl-metric"><div class="l">Frames seen</div><div class="v">18,422</div></div>
+              <div class="vl-metric"><div class="l">Resyncs</div><div class="v">0</div></div>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:8px"><div class="vl-btn sm gh" style="flex:1">Export</div><div class="vl-btn sm gh" style="flex:1">Clear</div></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <p class="dv-next"><b style="color:#cdd5dc">Handoff notes for Claude Code:</b> tokens map to your <span class="vl-mono">globals.css</span> (<span class="vl-mono">--color-*</span>). Left rail = tool families, hard-coded + registration slot. Overlay language = one categorical hue per feature type (keypoint/box/polygon/ellipse/grid/mask) with toggles; add types by extending the palette + layer list. Main-view inspector = essentials only; this Algorithm config tab owns the full param schema. Camera tab ↔ <span class="vl-mono">CameraState</span>/<span class="vl-mono">FrameMeta</span>; Logs tab ↔ system-health stream.</p>
+</section>
+
+<section class="dv-turn" id="t1">
+  <div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">Layout &amp; IA directions — organizing many tools with large configs</span></div>
+  <p class="dv-tsub">Three paradigms, all built on your exact tokens (amber <span class="vl-mono">#d7a936</span> accent, Inter, sharp-bordered panels) and one shared overlay-feature language. Top-level tabs: Canvas · Algorithm config · Camera config · Logs &amp; health. In <a class="dv-oid" href="#1a">1a</a> the layer toggles and inspector controls are live — click them.</p>
+  <div class="dv-opts">
+
+    <!-- ============ 1a ============ -->
+    <div class="dv-opt" id="1a">
+      <div class="dv-olabel"><a class="dv-oid" href="#1a">1a</a><span><b>Command Console</b> — left tool rail + contextual inspector. Recommended: each tool swaps a scrollable, tiered inspector; canvas stays central. Balanced, low-risk evolution of what you have.</span></div>
+      <div class="vl" style="width:1200px">
+        <div class="vl-title"><div class="vl-lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div><div class="vl-tt">Vision Lab</div></div>
+        <div class="vl-top">
+          <div class="vl-mark"><span></span>Vision Lab</div>
+          <div class="vl-tab on">Canvas</div>
+          <div class="vl-tab">Algorithm config</div>
+          <div class="vl-tab">Camera config</div>
+          <div class="vl-tab">Logs &amp; health</div>
+          <div class="vl-health">
+            <div class="vl-hi"><span class="vl-hk">Camera</span><span class="vl-hv"><i class="dot ok"></i>Streaming</span></div>
+            <div class="vl-hi"><span class="vl-hk">Vision</span><span class="vl-hv"><i class="dot ok"></i>Running</span></div>
+            <div class="vl-hi"><span class="vl-hk">Recorder</span><span class="vl-hv"><i class="dot idle"></i>Idle</span></div>
+            <div class="vl-hi"><span class="vl-hk">Resyncs</span><span class="vl-hv">0</span></div>
+          </div>
+        </div>
+        <div style="display:flex;height:672px">
+          <!-- rail -->
+          <div class="vl-rail">
+            <div class="vl-rbtn on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="7" height="7" fill="currentColor" stroke="none"/><rect x="13" y="13" width="7" height="7" fill="currentColor" stroke="none"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/></svg><span>Corners</span></div>
+            <div class="vl-rbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="0.6" fill="currentColor"/></svg><span>Circles</span></div>
+            <div class="vl-rbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="1.7"/><circle cx="17" cy="7" r="1.7"/><circle cx="7" cy="17" r="1.7"/><circle cx="17" cy="17" r="1.7"/><rect x="5.5" y="5.5" width="13" height="13"/></svg><span>Calib</span></div>
+            <div class="vl-rbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="3.5" width="12" height="12" rx="1"/><rect x="8.5" y="8.5" width="12" height="12" rx="1"/></svg><span>Pattern</span></div>
+            <div style="flex:1"></div>
+            <div class="vl-rbtn" style="opacity:.7"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9" stroke-dasharray="3 2.4"/><path d="M12 8v8M8 12h8"/></svg><span>Add</span></div>
+          </div>
+          <!-- canvas -->
+          <div style="flex:1;display:flex;flex-direction:column;min-width:0;background:var(--surf)">
+            <div style="display:flex;align-items:center;justify-content:space-between;height:54px;padding:0 16px;border-bottom:1px solid var(--bd)">
+              <div><div style="font-size:13px;font-weight:600">Live Camera</div><div style="font-size:11.5px;color:var(--mut);margin-top:2px">Frame 235 · 30.1 fps · Chess corners</div></div>
+              <div style="display:flex;align-items:center;gap:14px"><span style="font-size:11.5px;color:var(--mut)" class="vl-mono">1920×1080</span><span style="font-size:11.5px;color:var(--mut)">0 capture drops</span><div style="display:flex;gap:5px"><div class="vl-btn gh sm">Fit</div><div class="vl-btn sm">100%</div></div></div>
+            </div>
+            <div class="vl-stage">
+              <div class="vl-feed"></div><div class="vl-vig"></div>
+              {{ overlayA }}
+              <sc-if value="{{ showMask }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:34%;top:30%;width:30%;height:42%;background:radial-gradient(circle at 45% 40%,rgba(229,143,184,.6),rgba(229,143,184,.15) 55%,transparent 72%);mix-blend-mode:screen;filter:blur(2px);pointer-events:none"></div></sc-if>
+              <div class="vl-lchip" style="left:14px;top:14px"><span class="vl-pill ok">● Live</span></div>
+              <sc-if value="{{ showLbl }}" hint-placeholder-val="{{ true }}"><div class="vl-lchip" style="left:31%;top:20%"><span class="d" style="background:var(--l-key)"></span>Chessboard 9×6<span class="c">98.2%</span></div></sc-if>
+              <div class="vl-lchip" style="right:220px;top:14px;flex-direction:column;align-items:flex-start;height:auto;padding:7px 11px;gap:2px"><span style="font-size:10px;color:var(--mut);font-weight:500">Detection</span><span style="font-size:14px;color:var(--l-key)">35 corners</span></div>
+              <!-- layers -->
+              <div class="vl-lay">
+                <h4>Overlays<span class="vl-mono" style="font-weight:500;text-transform:none;letter-spacing:0">⌥L</span></h4>
+                <sc-for list="{{ layers }}" as="ly" hint-placeholder-count="7">
+                  <div class="vl-lrow {{ ly.cls }}" onClick="{{ ly.toggle }}">
+                    <span class="sw" style="background: {{ ly.swbg }}"></span>
+                    <span class="nm">{{ ly.name }}</span>
+                    {{ ly.eye }}
+                  </div>
+                </sc-for>
+              </div>
+              <!-- operate dock -->
+              <div class="vl-dock">
+                <div class="vl-btn sm"><svg class="vl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Connect</div>
+                <div class="vl-btn sm pri"><svg class="vl-ic" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>Start</div>
+                <div class="vl-btn sm"><svg class="vl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6"/></svg>Stop</div>
+                <div class="div"></div>
+                <div class="vl-btn sm"><svg class="vl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12a8 8 0 018-8M20 12a8 8 0 01-8 8"/></svg>Process</div>
+                <div class="vl-btn sm"><svg class="vl-ic" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>Pause</div>
+                <div class="div"></div>
+                <div class="vl-btn sm"><svg class="vl-ic" viewBox="0 0 24 24" fill="none" stroke="var(--dng-t)" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="var(--dng-t)"/></svg>Record</div>
+              </div>
+            </div>
+          </div>
+          <!-- inspector -->
+          <aside style="width:346px;flex:none;background:var(--surf);border-left:1px solid var(--bd);display:flex;flex-direction:column;min-height:0">
+            <div style="padding:14px 16px 12px;border-bottom:1px solid var(--bd)">
+              <div class="vl-eyebrow">Corner detection · Active</div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:5px">
+                <div class="vl-field vl-sel" style="flex:1;height:36px;font-size:15px;font-weight:600;color:var(--tx)">Chess corners<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+              </div>
+              <p style="margin:8px 0 0;font-size:11.5px;color:var(--mut);line-height:1.5">Quick setup — the essentials you touch every run. Full parameter set lives in <span style="color:var(--acc-t)">Algorithm config</span>.</p>
+              <div style="display:flex;gap:7px;margin-top:12px;flex-wrap:wrap">
+                <div class="vl-chip {{ presetDefault }}" onClick="{{ setDefault }}">Default</div>
+                <div class="vl-chip {{ presetFine }}" onClick="{{ setFine }}">Fine grid</div>
+                <div class="vl-chip {{ presetRobust }}" onClick="{{ setRobust }}">Robust</div>
+                <div class="vl-chip" style="border-style:dashed">+ Save</div>
+              </div>
+            </div>
+            <div class="vl-scroll" style="flex:1;overflow-y:auto;min-height:0">
+              <div class="vl-sec" style="border-top:0">
+                <div class="vl-sech"><span class="t">Geometry</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></div>
+                <div style="padding-bottom:8px">
+                  <div class="vl-prow"><span class="pl">Board columns</span><div class="vl-field vl-num"><input value="9"></div></div>
+                  <div class="vl-prow"><span class="pl">Board rows</span><div class="vl-field vl-num"><input value="6"></div></div>
+                  <div class="vl-prow"><span class="pl">Square size</span><div class="vl-field vl-num"><input value="25.0"><span class="u">mm</span></div></div>
+                </div>
+              </div>
+              <div class="vl-sec">
+                <div class="vl-sech"><span class="t">Refinement</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></div>
+                <div style="padding-bottom:8px">
+                  <sc-for list="{{ refineParams }}" as="p" hint-placeholder-count="2">
+                    <div class="vl-prow">
+                      <span class="pl">{{ p.label }}</span>
+                      <sc-if value="{{ p.isNum }}" hint-placeholder-val="{{ false }}"><div class="vl-field vl-num"><input value="{{ p.value }}"><span class="u">{{ p.unit }}</span></div></sc-if>
+                      <sc-if value="{{ p.isSel }}" hint-placeholder-val="{{ false }}"><div class="vl-field vl-sel">{{ p.value }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div></sc-if>
+                      <sc-if value="{{ p.isTog }}" hint-placeholder-val="{{ false }}"><div class="vl-tog on"><i></i></div></sc-if>
+                      <sc-if value="{{ p.isSld }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:10px"><div class="vl-sld"><div class="f" style="width:38%"></div><div class="k" style="left:38%"></div></div><span class="vl-mono" style="font-size:11.5px;width:20px">{{ p.value }}</span></div></sc-if>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+              <div class="vl-sec">
+                <div class="vl-sech" style="cursor:default"><span class="t">Detection result</span><span class="vl-pill ok" style="min-height:20px">98.2%</span></div>
+                <div style="padding:2px 16px 12px">
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                    <div class="vl-metric"><div class="l">Corners found</div><div class="v">35 / 35</div></div>
+                    <div class="vl-metric"><div class="l">Reproj error</div><div class="v ok">0.21 px</div></div>
+                    <div class="vl-metric"><div class="l">ROI</div><div class="v">Full frame</div></div>
+                    <div class="vl-metric"><div class="l">Coord space</div><div class="v">Board</div></div>
+                  </div>
+                </div>
+              </div>
+              <div class="vl-sec">
+                <div style="padding:12px 16px">
+                  <div class="vl-btn" style="width:100%;justify-content:space-between;border-color:rgba(215,169,54,.45);color:var(--acc-t)">Open full configuration<svg class="vl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
+                  <p style="margin:9px 0 0;font-size:11px;color:var(--mut);line-height:1.55">40+ advanced parameters — adaptive thresholds, sub-pixel windows, output mapping — in the Algorithm config tab.</p>
+                </div>
+              </div>
+              <div style="padding:12px 16px">
+                <div class="vl-eyebrow" style="margin-bottom:8px">Live metrics</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                  <div class="vl-metric"><div class="l">Processing</div><div class="v">30.1 fps</div></div>
+                  <div class="vl-metric"><div class="l">Latency</div><div class="v">4.20 ms</div></div>
+                  <div class="vl-metric"><div class="l">Detector</div><div class="v ok">Ready</div></div>
+                  <div class="vl-metric"><div class="l">Dropped</div><div class="v">0</div></div>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;padding:11px 16px;border-top:1px solid var(--bd)">
+              <div class="vl-btn gh" style="flex:1">Reset</div>
+              <div class="vl-btn pri" style="flex:2">Apply changes</div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 1b ============ -->
+    <div class="dv-opt" id="1b">
+      <div class="dv-olabel"><a class="dv-oid" href="#1b">1b</a><span><b>Canvas-first</b> — maximal frame, floating docks, and a <span class="vl-mono">⌘K</span> palette as your extendable tool launcher. Configs open in an on-demand slide-over so the canvas is never crowded. Best for the long tail of tools.</span></div>
+      <div class="vl" style="width:1200px">
+        <div class="vl-title"><div class="vl-lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div><div class="vl-tt">Vision Lab</div></div>
+        <div class="vl-top">
+          <div class="vl-mark"><span></span>Vision Lab</div>
+          <div class="vl-tab on">Canvas</div>
+          <div class="vl-tab">Algorithm config</div>
+          <div class="vl-tab">Camera config</div>
+          <div class="vl-tab">Logs &amp; health</div>
+          <div class="vl-health">
+            <div class="vl-hi"><span class="vl-hk">Camera</span><span class="vl-hv"><i class="dot ok"></i>Streaming</span></div>
+            <div class="vl-hi"><span class="vl-hk">Vision</span><span class="vl-hv"><i class="dot ok"></i>Running</span></div>
+            <div class="vl-hi"><span class="vl-hk">Recorder</span><span class="vl-hv"><i class="dot idle"></i>Idle</span></div>
+          </div>
+        </div>
+        <div class="vl-stage" style="height:702px">
+          <div class="vl-feed"></div><div class="vl-vig"></div>
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none">
+            <rect x="53" y="33" width="31" height="39" fill="none" stroke="#e2b94c" stroke-width="0.5" stroke-dasharray="2.4 1.6"></rect>
+            <polygon points="60,40 74,36 82,50 80,64 70,71 58,67 55,52" fill="#58cdd6" fill-opacity="0.09" stroke="#58cdd6" stroke-width="0.5"></polygon>
+            <circle cx="60" cy="40" r="0.85" fill="#8ee0bb" stroke="#0d1116" stroke-width="0.35"></circle>
+            <circle cx="74" cy="36" r="0.85" fill="#8ee0bb" stroke="#0d1116" stroke-width="0.35"></circle>
+            <circle cx="82" cy="50" r="0.85" fill="#8ee0bb" stroke="#0d1116" stroke-width="0.35"></circle>
+            <circle cx="70" cy="71" r="0.85" fill="#8ee0bb" stroke="#0d1116" stroke-width="0.35"></circle>
+            <circle cx="55" cy="52" r="0.85" fill="#8ee0bb" stroke="#0d1116" stroke-width="0.35"></circle>
+            <circle cx="68" cy="52" r="1.1" fill="#e2b94c" stroke="#0d1116" stroke-width="0.35"></circle>
+          </svg>
+          <div class="vl-lchip" style="left:14px;top:14px"><span class="vl-pill ok">● Live</span></div>
+          <div class="vl-lchip" style="left:98px;top:14px"><span class="d" style="background:var(--l-poly)"></span>Edge model match<span class="c">94.1%</span></div>
+          <!-- layers -->
+          <div class="vl-lay">
+            <h4>Overlays<span class="vl-mono" style="font-weight:500;text-transform:none;letter-spacing:0">⌥L</span></h4>
+            <div class="vl-lrow"><span class="sw" style="background:#8ee0bb"></span><span class="nm">Keypoints</span><svg class="vis" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+            <div class="vl-lrow"><span class="sw" style="background:#e2b94c"></span><span class="nm">Bounding box</span><svg class="vis" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+            <div class="vl-lrow"><span class="sw" style="background:#58cdd6"></span><span class="nm">Polygon / contour</span><svg class="vis" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+            <div class="vl-lrow offr"><span class="sw" style="background:transparent"></span><span class="nm">Mask / heatmap</span><svg class="vis" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9.5 5.3A9.7 9.7 0 0112 5c7 0 10.5 7 10.5 7a17 17 0 01-3 3.8M6.2 6.8A16.6 16.6 0 001.5 12S5 19 12 19c1.5 0 2.8-.3 4-.8"/><path d="M3 3l18 18"/></svg></div>
+            <div class="vl-lrow"><span class="sw" style="background:#edf1f4"></span><span class="nm">Labels</span><svg class="vis" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+          </div>
+          <!-- command palette -->
+          <div class="vl-cmd">
+            <div class="vl-cmdi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input value="edge" readonly><span class="kbd">esc</span></div>
+            <div style="max-height:300px;overflow:auto" class="vl-scroll">
+              <div class="vl-cmdgrp">Detect</div>
+              <div class="vl-cmdr on"><div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></div><span class="cn">Edge model match</span><span class="ck">run</span></div>
+              <div class="vl-cmdr"><div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></div><span class="cn">Radial symmetry</span><span class="ck">run</span></div>
+              <div class="vl-cmdr"><div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></div><span class="cn">Chess corners</span><span class="ck">run</span></div>
+              <div class="vl-cmdgrp">Deep learning</div>
+              <div class="vl-cmdr"><div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 12h3M14 7l3 3"/></svg></div><span class="cn">YOLO segmentation</span><span class="ck">GPU</span></div>
+              <div class="vl-cmdr"><div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 12h3M14 7l3 3"/></svg></div><span class="cn">Segment Anything (SAM)</span><span class="ck">GPU</span></div>
+            </div>
+            <div class="vl-cmdf"><span>↑↓ navigate</span><span>↵ run</span><span>⌘, configure</span></div>
+          </div>
+          <div class="vl-edge">Config ⌘,</div>
+          <div class="vl-dock">
+            <div class="vl-btn sm"><svg class="vl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Connect</div>
+            <div class="vl-btn sm pri"><svg class="vl-ic" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>Start</div>
+            <div class="div"></div>
+            <div class="vl-btn sm"><svg class="vl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12a8 8 0 018-8M20 12a8 8 0 01-8 8"/></svg>Process</div>
+            <div class="vl-btn sm"><svg class="vl-ic" viewBox="0 0 24 24" fill="none" stroke="var(--dng-t)" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="var(--dng-t)"/></svg>Record</div>
+          </div>
+          <div style="position:absolute;right:14px;bottom:14px;display:flex;gap:8px">
+            <div class="vl-metric" style="min-width:96px;background:rgba(20,24,29,.92);backdrop-filter:blur(8px)"><div class="l">Processing</div><div class="v">28.7 fps</div></div>
+            <div class="vl-metric" style="min-width:96px;background:rgba(20,24,29,.92);backdrop-filter:blur(8px)"><div class="l">Latency</div><div class="v">9.4 ms</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 1c ============ -->
+    <div class="dv-opt" id="1c">
+      <div class="dv-olabel"><a class="dv-oid" href="#1c">1c</a><span><b>Studio cockpit</b> — nothing hidden: tool tree, canvas, inspector, and a persistent Logs / Health / Events dock all on one screen. Dense, for power users who monitor while they tune.</span></div>
+      <div class="vl" style="width:1200px">
+        <div class="vl-title"><div class="vl-lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div><div class="vl-tt">Vision Lab — Studio</div></div>
+        <div class="vl-top">
+          <div class="vl-mark"><span></span>Vision Lab</div>
+          <div class="vl-tab on">Studio</div>
+          <div class="vl-tab">Algorithm config</div>
+          <div class="vl-tab">Camera config</div>
+          <div class="vl-health">
+            <div class="vl-hi"><span class="vl-hk">Camera</span><span class="vl-hv"><i class="dot ok"></i>Streaming</span></div>
+            <div class="vl-hi"><span class="vl-hk">Vision</span><span class="vl-hv"><i class="dot ok"></i>Running</span></div>
+            <div class="vl-hi"><span class="vl-hk">GPU</span><span class="vl-hv"><i class="dot ok"></i>22%</span></div>
+            <div class="vl-hi"><span class="vl-hk">Resyncs</span><span class="vl-hv">0</span></div>
+          </div>
+        </div>
+        <div style="display:flex;height:456px">
+          <!-- tool tree -->
+          <div class="vl-scroll vl-tree" style="width:214px;flex:none;background:var(--surf-m);border-right:1px solid var(--bd);overflow-y:auto">
+            <div class="vl-tgrp"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 15l6-6 6 6"/></svg>Detect</div>
+            <div class="vl-titem on"><span class="d" style="background:var(--l-grid)"></span>Chess corners</div>
+            <div class="vl-titem"><span class="d"></span>Ring grid target</div>
+            <div class="vl-titem"><span class="d"></span>Template NCC</div>
+            <div class="vl-titem"><span class="d"></span>Edge model match</div>
+            <div class="vl-titem"><span class="d"></span>Radial symmetry</div>
+            <div class="vl-tgrp"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 15l6-6 6 6"/></svg>Track</div>
+            <div class="vl-titem"><span class="d"></span>KLT optical flow</div>
+            <div class="vl-titem"><span class="d"></span>CSRT tracker</div>
+            <div class="vl-tgrp"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 15l6-6 6 6"/></svg>Deep learning</div>
+            <div class="vl-titem"><span class="d"></span>YOLO segmentation</div>
+            <div class="vl-titem"><span class="d"></span>Segment Anything</div>
+            <div class="vl-tgrp"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg>Calibrate</div>
+          </div>
+          <!-- canvas -->
+          <div style="flex:1;display:flex;flex-direction:column;min-width:0;background:var(--surf)">
+            <div style="display:flex;align-items:center;justify-content:space-between;height:40px;padding:0 14px;border-bottom:1px solid var(--bd)"><div style="font-size:12px;font-weight:600">Live Camera <span style="color:var(--mut);font-weight:400">· Ring grid target</span></div><span style="font-size:11px;color:var(--mut)" class="vl-mono">1920×1080 · 30.1 fps</span></div>
+            <div class="vl-stage">
+              <div class="vl-feed"></div><div class="vl-vig"></div>
+              <div style="position:absolute;left:26%;top:26%;width:34%;height:48%;background:radial-gradient(circle at 50% 45%,rgba(229,143,184,.55),rgba(229,143,184,.14) 55%,transparent 72%);mix-blend-mode:screen;filter:blur(2px)"></div>
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none">
+                <ellipse cx="70" cy="54" rx="15" ry="10" fill="none" stroke="#c19be6" stroke-width="0.5"></ellipse>
+                <circle cx="30" cy="34" r="2.6" fill="none" stroke="#62d1bf" stroke-width="0.5"></circle>
+                <circle cx="44" cy="34" r="2.6" fill="none" stroke="#62d1bf" stroke-width="0.5"></circle>
+                <circle cx="58" cy="34" r="2.6" fill="none" stroke="#62d1bf" stroke-width="0.5"></circle>
+                <circle cx="30" cy="50" r="2.6" fill="none" stroke="#62d1bf" stroke-width="0.5"></circle>
+                <circle cx="44" cy="50" r="2.6" fill="none" stroke="#62d1bf" stroke-width="0.5"></circle>
+                <circle cx="58" cy="50" r="2.6" fill="none" stroke="#62d1bf" stroke-width="0.5"></circle>
+                <circle cx="30" cy="66" r="2.6" fill="none" stroke="#62d1bf" stroke-width="0.5"></circle>
+                <circle cx="44" cy="66" r="2.6" fill="none" stroke="#62d1bf" stroke-width="0.5"></circle>
+                <circle cx="58" cy="66" r="2.6" fill="none" stroke="#62d1bf" stroke-width="0.5"></circle>
+              </svg>
+              <div class="vl-lchip" style="left:12px;top:12px"><span class="d" style="background:var(--l-grid)"></span>Ring grid 3×3<span class="c">96.7%</span></div>
+              <div class="vl-lchip" style="left:62%;top:38%"><span class="d" style="background:var(--l-ell)"></span>Ellipse fit</div>
+              <div class="vl-lay" style="width:170px">
+                <h4>Overlays</h4>
+                <div class="vl-lrow"><span class="sw" style="background:#62d1bf"></span><span class="nm">Grid / target</span></div>
+                <div class="vl-lrow"><span class="sw" style="background:#c19be6"></span><span class="nm">Ellipse</span></div>
+                <div class="vl-lrow"><span class="sw" style="background:#e58fb8"></span><span class="nm">Mask</span></div>
+              </div>
+            </div>
+          </div>
+          <!-- inspector -->
+          <aside class="vl-scroll" style="width:298px;flex:none;background:var(--surf);border-left:1px solid var(--bd);overflow-y:auto">
+            <div style="padding:12px 14px;border-bottom:1px solid var(--bd)"><div class="vl-eyebrow">Detect · Algorithm</div><div style="font-size:15px;font-weight:600;margin-top:4px">Ring grid target</div><div class="vl-seg" style="margin-top:11px"><button class="on">Basic</button><button>Advanced</button></div></div>
+            <div class="vl-prow" style="padding-top:11px"><span class="pl">Rows × Cols</span><div class="vl-field vl-num"><input value="3 × 3"></div></div>
+            <div class="vl-prow"><span class="pl">Spacing</span><div class="vl-field vl-num"><input value="20.0"><span class="u">mm</span></div></div>
+            <div class="vl-prow"><span class="pl">Min radius</span><div class="vl-field vl-num"><input value="6"><span class="u">px</span></div></div>
+            <div class="vl-prow"><span class="pl">Symmetry</span><div class="vl-field vl-sel">Radial<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div></div>
+            <div class="vl-prow"><span class="pl">Sub-pixel fit</span><div class="vl-tog on"><i></i></div></div>
+            <div style="padding:10px 14px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="vl-metric"><div class="l">Processing</div><div class="v">30.1 fps</div></div><div class="vl-metric"><div class="l">Latency</div><div class="v">3.8 ms</div></div></div></div>
+          </aside>
+        </div>
+        <!-- bottom dock -->
+        <div style="height:216px;border-top:1px solid var(--bd);display:flex;flex-direction:column;background:var(--surf-m)">
+          <div class="vl-dtab"><button class="on">Logs</button><button>System health</button><button>Events</button><button>Recordings</button><div style="margin-left:auto;display:flex;align-items:center;gap:8px;padding-right:6px"><span class="vl-pill acc">2 warnings</span><span class="vl-pill dng">1 error</span></div></div>
+          <div class="vl-scroll" style="flex:1;overflow-y:auto">
+            <div class="vl-log"><span class="ts">12:04:29.118</span><span class="lv INFO">INFO</span><span class="sr">camera</span><span class="ms">Stream started · 1920×1080 @ 30 fps · Gray8</span></div>
+            <div class="vl-log"><span class="ts">12:04:29.204</span><span class="lv INFO">INFO</span><span class="sr">vision</span><span class="ms">Detector RingGridTarget ready · sub-pixel on</span></div>
+            <div class="vl-log"><span class="ts">12:04:30.556</span><span class="lv WARN">WARN</span><span class="sr">vision</span><span class="ms">Input queue depth 3 — throttling to 28 fps</span></div>
+            <div class="vl-log"><span class="ts">12:04:31.220</span><span class="lv INFO">INFO</span><span class="sr">vision</span><span class="ms">Detection · 9 rings · 96.7% · 3.8 ms</span></div>
+            <div class="vl-log"><span class="ts">12:04:32.004</span><span class="lv WARN">WARN</span><span class="sr">recorder</span><span class="ms">Session buffer 78% — consider flushing</span></div>
+            <div class="vl-log"><span class="ts">12:04:32.881</span><span class="lv ERROR">ERR</span><span class="sr">recorder</span><span class="ms">Disk write retry (1) · /sessions/2026-07-05</span></div>
+            <div class="vl-log"><span class="ts">12:04:33.112</span><span class="lv INFO">INFO</span><span class="sr">vision</span><span class="ms">Detection · 9 rings · 97.1% · 3.6 ms</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <p class="dv-next">Try next: "make <a class="dv-oid" href="#1a">1a</a> the one, add a presets diff view" · "show the Logs &amp; health tab for <a class="dv-oid" href="#1c">1c</a> full-screen" · "combine <a class="dv-oid" href="#1b">1b</a>'s palette into <a class="dv-oid" href="#1a">1a</a>" · "new directions for the inspector"</p>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    tier: 'basic',
+    preset: 'Default',
+    layers: [
+      { key: 'key',  name: 'Keypoints',        color: '#8ee0bb', on: true },
+      { key: 'box',  name: 'Bounding box',     color: '#e2b94c', on: true },
+      { key: 'poly', name: 'Polygon / contour',color: '#58cdd6', on: false },
+      { key: 'ell',  name: 'Ellipse',          color: '#c19be6', on: false },
+      { key: 'grid', name: 'Grid / target',    color: '#62d1bf', on: true },
+      { key: 'mask', name: 'Mask / heatmap',   color: '#e58fb8', on: false },
+      { key: 'lbl',  name: 'Labels',           color: '#edf1f4', on: true },
+    ],
+  };
+
+  isOn(k) { const l = this.state.layers.find(x => x.key === k); return l ? l.on : false; }
+  toggle(k) { this.setState(s => ({ layers: s.layers.map(l => l.key === k ? { ...l, on: !l.on } : l) })); }
+
+  eyeIcon(on) {
+    const st = { width: 15, height: 15 };
+    if (on) return React.createElement('svg', { className: 'vis', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7 },
+      React.createElement('path', { d: 'M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12z' }),
+      React.createElement('circle', { cx: 12, cy: 12, r: 3 }));
+    return React.createElement('svg', { className: 'vis', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7 },
+      React.createElement('path', { d: 'M9.5 5.3A9.7 9.7 0 0112 5c7 0 10.5 7 10.5 7a17 17 0 01-3 3.8M6.2 6.8A16.6 16.6 0 001.5 12S5 19 12 19c1.5 0 2.8-.3 4-.8' }),
+      React.createElement('path', { d: 'M3 3l18 18' }));
+  }
+
+  buildOverlayA() {
+    const svgStyle = { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none' };
+    const kids = [];
+    const C = { key: '#8ee0bb', box: '#e2b94c', grid: '#62d1bf', poly: '#58cdd6', ell: '#c19be6' };
+    const cols = 7, rows = 5, x0 = 33, x1 = 69, y0 = 28, y1 = 72;
+    const xs = Array.from({ length: cols }, (_, i) => x0 + (x1 - x0) * i / (cols - 1));
+    const ys = Array.from({ length: rows }, (_, j) => y0 + (y1 - y0) * j / (rows - 1));
+
+    if (this.isOn('box')) kids.push(React.createElement('rect', { key: 'bb', x: x0 - 2.5, y: y0 - 2.5, width: (x1 - x0) + 5, height: (y1 - y0) + 5, fill: 'none', stroke: C.box, strokeWidth: 0.5, strokeDasharray: '2.4 1.6' }));
+    if (this.isOn('grid')) {
+      ys.forEach((y, j) => kids.push(React.createElement('polyline', { key: 'gh' + j, points: xs.map(x => x + ',' + y).join(' '), fill: 'none', stroke: C.grid, strokeWidth: 0.28, opacity: 0.8 })));
+      xs.forEach((x, i) => kids.push(React.createElement('polyline', { key: 'gv' + i, points: ys.map(y => x + ',' + y).join(' '), fill: 'none', stroke: C.grid, strokeWidth: 0.28, opacity: 0.8 })));
+    }
+    if (this.isOn('poly')) kids.push(React.createElement('polygon', { key: 'pg', points: '31,26 71,26 73,74 29,74', fill: C.poly, fillOpacity: 0.07, stroke: C.poly, strokeWidth: 0.45 }));
+    if (this.isOn('ell')) kids.push(React.createElement('ellipse', { key: 'el', cx: 51, cy: 50, rx: 24, ry: 15, fill: 'none', stroke: C.ell, strokeWidth: 0.45 }));
+    if (this.isOn('key')) ys.forEach((y, j) => xs.forEach((x, i) => kids.push(React.createElement('circle', { key: 'k' + i + '_' + j, cx: x, cy: y, r: 0.85, fill: C.key, stroke: '#0d1116', strokeWidth: 0.35 }))));
+    return React.createElement('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', style: svgStyle }, kids);
+  }
+
+  renderVals() {
+    const s = this.state;
+    const refineBase = [
+      { label: 'Corner refine', isTog: true, on: true },
+      { label: 'Adaptive threshold', isSel: true, value: 'Gaussian' },
+    ];
+    const refineAdv = [
+      { label: 'Block size', isSld: true, value: '21' },
+      { label: 'Max iterations', isNum: true, value: '30', unit: '' },
+      { label: 'Epsilon', isNum: true, value: '0.001', unit: '' },
+      { label: 'Sub-pixel window', isNum: true, value: '11', unit: 'px' },
+    ];
+    const layers = s.layers.map(l => ({
+      name: l.name,
+      cls: l.on ? '' : 'offr',
+      swbg: l.on ? l.color : 'transparent',
+      eye: this.eyeIcon(l.on),
+      toggle: () => this.toggle(l.key),
+    }));
+    return {
+      overlayA: this.buildOverlayA(),
+      layers,
+      showLbl: this.isOn('lbl'),
+      showMask: this.isOn('mask'),
+      refineParams: s.tier === 'advanced' ? refineBase.concat(refineAdv) : refineBase,
+      tierBasic: s.tier === 'basic' ? 'on' : '',
+      tierAdv: s.tier === 'advanced' ? 'on' : '',
+      setBasic: () => this.setState({ tier: 'basic' }),
+      setAdvanced: () => this.setState({ tier: 'advanced' }),
+      presetDefault: s.preset === 'Default' ? 'on' : '',
+      presetFine: s.preset === 'Fine' ? 'on' : '',
+      presetRobust: s.preset === 'Robust' ? 'on' : '',
+      setDefault: () => this.setState({ preset: 'Default' }),
+      setFine: () => this.setState({ preset: 'Fine' }),
+      setRobust: () => this.setState({ preset: 'Robust' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

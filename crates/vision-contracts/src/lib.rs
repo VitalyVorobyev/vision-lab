@@ -229,11 +229,22 @@ impl CameraCommand {
 pub enum CameraCommandKind {
     RefreshDevices,
     Connect,
-    SelectDevice { device_id: String },
-    SelectFormat { format_id: String },
+    ApplyConfig {
+        device_id: String,
+        format_id: String,
+        requested_fps: f32,
+    },
+    SelectDevice {
+        device_id: String,
+    },
+    SelectFormat {
+        format_id: String,
+    },
     StartStream,
     StopStream,
-    SetRequestedFps { fps: f32 },
+    SetRequestedFps {
+        fps: f32,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

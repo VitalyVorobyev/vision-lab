@@ -8,7 +8,9 @@ type HealthState = CameraState | VisionState | RecorderState | undefined;
 
 export function ComponentHealth({ label, state }: { label: string; state: HealthState }) {
   const health = componentHealth(state);
-  const tone = health === "error" ? "danger" : health === "offline" ? "neutral" : "good";
+  const active = ["streaming", "processing", "recording"].includes(health);
+  const tone = health === "error" ? "danger" : active ? "good" : "neutral";
+  const statusLabel = health === "error" ? "Error" : active ? "Active" : state?.lifecycle ?? "Offline";
 
   return (
     <div className="min-w-0 border-l-2 border-accent px-3">
@@ -17,7 +19,7 @@ export function ComponentHealth({ label, state }: { label: string; state: Health
         <strong className="truncate text-sm font-semibold text-text">
           {state?.lifecycle ?? "Offline"}
         </strong>
-        <StatusPill label={health === "error" ? "Check" : "OK"} tone={tone} />
+        <StatusPill label={statusLabel} tone={tone} />
       </div>
     </div>
   );

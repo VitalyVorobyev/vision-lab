@@ -166,12 +166,12 @@ fn publish_command_event(
         | CameraCommandKind::StopStream => Some(CameraEvent::LifecycleChanged {
             lifecycle: state.lifecycle,
         }),
-        CameraCommandKind::SelectDevice { .. } | CameraCommandKind::SelectFormat { .. } => {
-            Some(CameraEvent::ActiveConfigChanged {
-                device_id: state.active_device_id.clone(),
-                format_id: state.active_format_id.clone(),
-            })
-        }
+        CameraCommandKind::ApplyConfig { .. }
+        | CameraCommandKind::SelectDevice { .. }
+        | CameraCommandKind::SelectFormat { .. } => Some(CameraEvent::ActiveConfigChanged {
+            device_id: state.active_device_id.clone(),
+            format_id: state.active_format_id.clone(),
+        }),
         CameraCommandKind::SetRequestedFps { fps } => {
             Some(CameraEvent::RequestedFpsChanged { fps: *fps })
         }
@@ -249,6 +249,18 @@ fn handle_command(
     match &command.kind {
         CameraCommandKind::RefreshDevices => camera.refresh_devices(state),
         CameraCommandKind::Connect => camera.connect(state),
+        CameraCommandKind::ApplyConfig {
+            device_id,
+            format_id,
+            requested_fps,
+        } => {
+            let mut next = state.clone();
+            select_device(&mut next, device_id)?;
+            select_format(&mut next, format_id)?;
+            set_requested_fps(&mut next, *requested_fps)?;
+            *state = next;
+            camera.restart_stream_if_running(state, update_tx, frames)
+        }
         CameraCommandKind::SelectDevice { device_id } => {
             select_device(state, device_id)?;
             camera.restart_stream_if_running(state, update_tx, frames)
